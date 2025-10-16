@@ -8,6 +8,7 @@ interface PersonalizedSectionProps {
   className?: string;
 }
 
+
 export default function PersonalizedSection({ className: _className = '' }: PersonalizedSectionProps) {
   const { isSignedIn, isLoaded } = useUser();
   const { 
