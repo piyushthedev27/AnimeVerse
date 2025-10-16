@@ -41,11 +41,7 @@ export default function WatchlistSection({ className: _className = '' }: Watchli
   const loading = state.loading.watchlist;
   const error = state.errors.watchlist;
 
-  useEffect(() => {
-    if (isSignedIn) {
-      fetchWatchlist();
-    }
-  }, [isSignedIn, fetchWatchlist]);
+  // fetchWatchlist is already called by AppContext when user signs in
 
   const containerStyles = {
     display: 'flex',

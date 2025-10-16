@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useReducer, useCallback, useEffect } from 'react';
+import React, { createContext, useContext, useReducer, useCallback, useEffect, useRef } from 'react';
 import { useUser } from '@clerk/nextjs';
 import { Anime, WatchlistItemWithAnime } from '@/types';
 
@@ -28,6 +28,7 @@ interface AppState {
     };
   } | null;
 
+  
   // UI state
   activeSection: string;
   searchQuery: string;
@@ -326,6 +327,8 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [state, dispatch] = useReducer(appReducer, initialState);
   const { isSignedIn } = useUser();
+  const fetchingWatchlistRef = useRef(false);
+  const fetchingRecommendationsRef = useRef(false);
 
   // Helper functions
   const setActiveSection = useCallback((section: string) => {
@@ -365,6 +368,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const fetchPersonalizedRecommendations = useCallback(async () => {
     if (!isSignedIn) return;
 
+    // Prevent multiple simultaneous calls
+    if (fetchingRecommendationsRef.current) {
+      console.log('fetchPersonalizedRecommendations: Already fetching, skipping...');
+      return;
+    }
+
+    fetchingRecommendationsRef.current = true;
     dispatch({ type: 'SET_LOADING', payload: { key: 'recommendations', value: true } });
     dispatch({ type: 'SET_ERROR', payload: { key: 'recommendations', value: null } });
 
@@ -381,6 +391,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to fetch recommendations';
       dispatch({ type: 'SET_ERROR', payload: { key: 'recommendations', value: errorMessage } });
     } finally {
+      fetchingRecommendationsRef.current = false;
       dispatch({ type: 'SET_LOADING', payload: { key: 'recommendations', value: false } });
     }
   }, [isSignedIn]);
@@ -409,6 +420,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const fetchWatchlist = useCallback(async () => {
     if (!isSignedIn) return;
 
+    // Prevent multiple simultaneous calls using ref
+    if (fetchingWatchlistRef.current) {
+      console.log('fetchWatchlist: Already fetching, skipping...');
+      return;
+    }
+
+    fetchingWatchlistRef.current = true;
+    console.log('fetchWatchlist: Starting fetch...');
+    
     dispatch({ type: 'SET_LOADING', payload: { key: 'watchlist', value: true } });
     dispatch({ type: 'SET_ERROR', payload: { key: 'watchlist', value: null } });
 
@@ -418,14 +438,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       if (result.success && result.data && result.data.items) {
         dispatch({ type: 'SET_WATCHLIST', payload: result.data.items });
+        console.log('fetchWatchlist: Success, loaded', result.data.items.length, 'items');
       } else {
         throw new Error(result.error?.message || 'Failed to fetch watchlist');
       }
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to fetch watchlist';
+      console.error('fetchWatchlist: Error:', errorMessage);
       dispatch({ type: 'SET_ERROR', payload: { key: 'watchlist', value: errorMessage } });
     } finally {
+      fetchingWatchlistRef.current = false;
       dispatch({ type: 'SET_LOADING', payload: { key: 'watchlist', value: false } });
+      console.log('fetchWatchlist: Finished');
     }
   }, [isSignedIn]);
 
@@ -604,17 +628,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // Auto-fetch data when user signs in
   useEffect(() => {
+    console.log('AppContext useEffect: isSignedIn changed to', isSignedIn);
     if (isSignedIn) {
+      console.log('AppContext useEffect: Calling fetchWatchlist and fetchPersonalizedRecommendations');
       fetchWatchlist();
       fetchPersonalizedRecommendations();
     }
-  }, [isSignedIn, fetchWatchlist, fetchPersonalizedRecommendations]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSignedIn]); // Only depend on isSignedIn to prevent infinite loops
 
   // Auto-fetch trending and currently airing data
   useEffect(() => {
     fetchTrendingAnime();
     fetchCurrentlyAiring();
-  }, [fetchTrendingAnime, fetchCurrentlyAiring]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Empty dependency array since these don't depend on props/state
 
   const contextValue: AppContextType = {
     state,
