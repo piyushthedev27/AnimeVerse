@@ -10,7 +10,7 @@ interface CurrentlyAiringSectionProps {
 
 const DAYS_OF_WEEK = [
   'Monday',
-  'Tuesday', 
+  'Tuesday',
   'Wednesday',
   'Thursday',
   'Friday',
@@ -29,21 +29,37 @@ const DAY_EMOJIS = {
 };
 
 export default function CurrentlyAiringSection({ className: _className = '' }: CurrentlyAiringSectionProps) {
-  const { 
-    state, 
-    fetchCurrentlyAiring, 
-    addToWatchlistOptimistic, 
+  const {
+    state,
+    fetchCurrentlyAiring,
+    addToWatchlistOptimistic,
     removeFromWatchlistOptimistic,
     updateWatchlistRatingOptimistic,
     isAnimeInWatchlist,
     getWatchlistStatus,
     getWatchlistRating
   } = useAppContext();
-  
+
+  // Wrapper functions to match AnimeCard interface
+  const handleAddToWatchlist = async (animeId: string) => {
+    const anime = Object.values(schedule).flat().find(a => a._id === animeId);
+    if (anime) {
+      await addToWatchlistOptimistic(anime);
+    }
+  };
+
+  const handleRemoveFromWatchlist = async (animeId: string) => {
+    await removeFromWatchlistOptimistic(animeId);
+  };
+
+  const handleUpdateRating = async (animeId: string, rating: number) => {
+    await updateWatchlistRatingOptimistic(animeId, rating);
+  };
+
   const schedule = state.currentlyAiring;
   const loading = state.loading.currentlyAiring;
   const error = state.errors.currentlyAiring;
-  
+
   const [selectedDay, setSelectedDay] = useState(() => {
     const today = new Date().getDay();
     return DAYS_OF_WEEK[today === 0 ? 6 : today - 1];
@@ -125,7 +141,7 @@ export default function CurrentlyAiringSection({ className: _className = '' }: C
             Weekly schedule of ongoing anime series
           </p>
         </div>
-        
+
         <div style={badgeStyles}>
           <div style={{ width: '8px', height: '8px', backgroundColor: 'rgb(59, 130, 246)', borderRadius: '50%' }} />
           <span style={{ color: 'rgb(59, 130, 246)', fontSize: '14px', fontWeight: '500' }}>Live Schedule</span>
@@ -144,7 +160,7 @@ export default function CurrentlyAiringSection({ className: _className = '' }: C
             <div style={{ color: 'rgb(59, 130, 246)', marginBottom: '8px' }}>📺 Loading airing schedule...</div>
             <p style={{ color: 'rgb(156, 163, 175)' }}>Getting the latest episode information</p>
           </div>
-          
+
           <AnimeGrid>
             {Array.from({ length: 6 }).map((_, index) => (
               <div key={index} style={{
@@ -238,7 +254,7 @@ export default function CurrentlyAiringSection({ className: _className = '' }: C
               const dayAnimeCount = schedule[day]?.length || 0;
               const isSelected = selectedDay === day;
               const isToday = day === DAYS_OF_WEEK[new Date().getDay() === 0 ? 6 : new Date().getDay() - 1];
-              
+
               return (
                 <button
                   key={day}
@@ -296,7 +312,7 @@ export default function CurrentlyAiringSection({ className: _className = '' }: C
                 {DAY_EMOJIS[selectedDay as keyof typeof DAY_EMOJIS]} {selectedDay}
               </h3>
               <p style={{ color: 'rgb(156, 163, 175)' }}>
-                {getCurrentDayAnime().length > 0 
+                {getCurrentDayAnime().length > 0
                   ? `${getCurrentDayAnime().length} anime airing today`
                   : 'No anime airing on this day'
                 }
@@ -309,7 +325,7 @@ export default function CurrentlyAiringSection({ className: _className = '' }: C
                 {getCurrentDayAnime().map((anime, index) => (
                   <div
                     key={anime._id}
-                    style={{ 
+                    style={{
                       animation: `fadeIn 0.5s ease-in-out ${index * 0.1}s both`,
                       position: 'relative'
                     }}
@@ -340,11 +356,11 @@ export default function CurrentlyAiringSection({ className: _className = '' }: C
                       }} />
                       <span>LIVE</span>
                     </div>
-                    <AnimeCard 
+                    <AnimeCard
                       anime={anime}
-                      onAddToWatchlist={addToWatchlistOptimistic}
-                      onRemoveFromWatchlist={removeFromWatchlistOptimistic}
-                      onUpdateRating={updateWatchlistRatingOptimistic}
+                      onAddToWatchlist={handleAddToWatchlist}
+                      onRemoveFromWatchlist={handleRemoveFromWatchlist}
+                      onUpdateRating={handleUpdateRating}
                       isInWatchlist={isAnimeInWatchlist(anime._id)}
                       watchlistStatus={getWatchlistStatus(anime._id)}
                       userRating={getWatchlistRating(anime._id)}
@@ -410,7 +426,7 @@ export default function CurrentlyAiringSection({ className: _className = '' }: C
           </div>
         </div>
       )}
-      
+
       <style jsx>{`
         @keyframes fadeIn {
           from {

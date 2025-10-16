@@ -37,11 +37,11 @@ export default function AnimeCard({
 
   const handleRatingSubmit = async (rating: number) => {
     if (!onUpdateRating) return;
-    
+
     setIsRatingLoading(true);
     try {
       await onUpdateRating(anime._id, rating);
-      setShowRatingInput(false);
+      _setShowRatingInput(false);
     } catch (error) {
       console.error('Rating update failed:', error);
       setTempRating(userRating || 0); // Reset to original rating on error
@@ -254,7 +254,7 @@ export default function AnimeCard({
   };
 
   return (
-    <div 
+    <div
       style={cardStyles}
       onMouseEnter={(e) => {
         setIsHovered(true);
@@ -293,7 +293,7 @@ export default function AnimeCard({
             </p>
           </div>
         )}
-        
+
         {/* Rating Badge */}
         <div style={ratingBadgeStyles}>
           <span>⭐</span>
@@ -319,7 +319,7 @@ export default function AnimeCard({
             </span>
           ))}
           {anime.genre.length > 2 && (
-            <span style={{...genreTagStyles, backgroundColor: 'rgba(107, 114, 128, 0.2)', color: 'rgb(156, 163, 175)', borderColor: 'rgba(107, 114, 128, 0.3)'}}>
+            <span style={{ ...genreTagStyles, backgroundColor: 'rgba(107, 114, 128, 0.2)', color: 'rgb(156, 163, 175)', borderColor: 'rgba(107, 114, 128, 0.3)' }}>
               +{anime.genre.length - 2}
             </span>
           )}
@@ -390,8 +390,8 @@ export default function AnimeCard({
             onMouseEnter={(e) => {
               if (!isLoading) {
                 e.currentTarget.style.transform = 'translateY(-2px) scale(1.02)';
-                e.currentTarget.style.boxShadow = isInWatchlist 
-                  ? '0 8px 20px rgba(239, 68, 68, 0.4)' 
+                e.currentTarget.style.boxShadow = isInWatchlist
+                  ? '0 8px 20px rgba(239, 68, 68, 0.4)'
                   : '0 8px 20px rgba(147, 51, 234, 0.4)';
               }
             }}

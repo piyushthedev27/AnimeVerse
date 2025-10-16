@@ -29,7 +29,7 @@ const mockAnime: Anime = {
 
 export default function TestComponents() {
   const [activeSection, setActiveSection] = useState('test');
-  const [_showLoading, _setShowLoading] = useState(false);
+
   const [showError, setShowError] = useState(false);
   const [showSkeleton, setShowSkeleton] = useState(false);
 

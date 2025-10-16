@@ -37,10 +37,10 @@ export default function SearchExample() {
         </p>
         <SearchSection 
           searchQuery=""
-          onAddToWatchlist={(_animeId) => console.log('Add to watchlist:', _animeId)}
-          onRemoveFromWatchlist={(_animeId) => console.log('Remove from watchlist:', _animeId)}
-          isAnimeInWatchlist={(_animeId) => false}
-          getWatchlistStatus={(_animeId) => undefined}
+          onAddToWatchlist={(animeId) => console.log('Add to watchlist:', animeId)}
+          onRemoveFromWatchlist={(animeId) => console.log('Remove from watchlist:', animeId)}
+          isAnimeInWatchlist={() => false}
+          getWatchlistStatus={() => undefined}
         />
       </div>
 

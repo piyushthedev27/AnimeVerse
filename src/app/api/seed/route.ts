@@ -1,8 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { seedDatabase, getDatabaseStats } from '../../../lib/seedData';
 import { ApiResponse } from '../../../types';
 
-export async function POST(_request: NextRequest) {
+export async function POST() {
   try {
     // Only allow seeding in development
     if (process.env.NODE_ENV === 'production') {
@@ -43,7 +43,7 @@ export async function POST(_request: NextRequest) {
   }
 }
 
-export async function GET(_request: NextRequest) {
+export async function GET() {
   try {
     const stats = await getDatabaseStats();
 

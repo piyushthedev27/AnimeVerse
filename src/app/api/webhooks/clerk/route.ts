@@ -6,13 +6,6 @@ import User from '@/lib/models/User';
 
 const webhookSecret = process.env.CLERK_WEBHOOK_SECRET;
 
-if (!webhookSecret) {
-  throw new Error('Please add CLERK_WEBHOOK_SECRET to your environment variables');
-}
-
-// TypeScript assertion - we know webhookSecret is defined after the check above
-const secret: string = webhookSecret;
-
 type ClerkWebhookEvent = {
   type: string;
   data: {
@@ -27,6 +20,14 @@ type ClerkWebhookEvent = {
 
 export async function POST(request: NextRequest) {
   try {
+    // Check if webhook secret is configured
+    if (!webhookSecret) {
+      console.error('CLERK_WEBHOOK_SECRET is not configured');
+      return new Response('Webhook secret not configured', {
+        status: 500,
+      });
+    }
+
     // Get the headers
     const headerPayload = await headers();
     const svix_id = headerPayload.get('svix-id');
@@ -45,7 +46,7 @@ export async function POST(request: NextRequest) {
     const body = JSON.stringify(payload);
 
     // Create a new Svix instance with your secret.
-    const wh = new Webhook(secret);
+    const wh = new Webhook(webhookSecret);
 
     let evt: ClerkWebhookEvent;
 

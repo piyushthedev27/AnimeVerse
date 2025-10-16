@@ -152,9 +152,9 @@ export interface ApiResponse<T> {
 // Component prop types
 export interface AnimeCardProps {
   anime: Anime;
-  onAddToWatchlist?: (animeId: string) => void;
-  onRemoveFromWatchlist?: (animeId: string) => void;
-  onUpdateRating?: (animeId: string, rating: number) => void;
+  onAddToWatchlist?: (animeId: string) => Promise<boolean> | Promise<void> | void;
+  onRemoveFromWatchlist?: (animeId: string) => Promise<boolean> | Promise<void> | void;
+  onUpdateRating?: (animeId: string, rating: number) => Promise<boolean> | Promise<void> | void;
   isInWatchlist?: boolean;
   watchlistStatus?: 'plan-to-watch' | 'watching' | 'completed';
   userRating?: number;

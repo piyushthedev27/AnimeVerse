@@ -316,7 +316,7 @@ interface AppContextType {
   
   // Utility functions
   isAnimeInWatchlist: (animeId: string) => boolean;
-  getWatchlistStatus: (animeId: string) => string | undefined;
+  getWatchlistStatus: (animeId: string) => 'plan-to-watch' | 'watching' | 'completed' | undefined;
   getWatchlistRating: (animeId: string) => number | undefined;
 }
 
@@ -590,7 +590,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return state.watchlist.items.some(item => item.animeId._id === animeId);
   }, [state.watchlist?.items]);
 
-  const getWatchlistStatus = useCallback((animeId: string) => {
+  const getWatchlistStatus = useCallback((animeId: string): 'plan-to-watch' | 'watching' | 'completed' | undefined => {
     if (!state.watchlist?.items) return undefined;
     const item = state.watchlist.items.find(item => item.animeId._id === animeId);
     return item?.status;

@@ -24,8 +24,7 @@ const UserSchema: Schema = new Schema({
   clerkId: {
     type: String,
     required: true,
-    unique: true,
-    index: true
+    unique: true
   },
   email: {
     type: String,
@@ -83,10 +82,7 @@ const UserSchema: Schema = new Schema({
   collection: 'users'
 });
 
-// Indexes for better performance
-UserSchema.index({ clerkId: 1 });
-UserSchema.index({ email: 1 });
-UserSchema.index({ username: 1 });
+// Additional indexes for better performance
 UserSchema.index({ createdAt: -1 });
 
 // Virtual for full name
@@ -100,8 +96,8 @@ UserSchema.virtual('fullName').get(function (this: IUser) {
 // Ensure virtual fields are serialized
 UserSchema.set('toJSON', {
   virtuals: true,
-  transform: function (doc, ret) {
-    delete (ret as any).__v;
+  transform: function (_doc, ret: Record<string, unknown>) {
+    delete ret.__v;
     return ret;
   }
 });

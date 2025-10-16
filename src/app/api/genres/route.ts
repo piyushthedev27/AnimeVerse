@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+
 import connectDB from '@/lib/mongodb';
 import Anime from '@/lib/models/Anime';
 import { ApiResponse } from '@/types';
@@ -7,7 +7,7 @@ import { ApiResponse } from '@/types';
  * GET /api/genres - Get all available genres from the database
  * Returns a list of unique genres with their count
  */
-export async function GET(_request: NextRequest) {
+export async function GET() {
   try {
     // Connect to database
     await connectDB();

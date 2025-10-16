@@ -20,6 +20,22 @@ export default function PersonalizedSection({ className: _className = '' }: Pers
     getWatchlistStatus,
     getWatchlistRating
   } = useAppContext();
+
+  // Wrapper functions to match AnimeCard interface
+  const handleAddToWatchlist = async (animeId: string) => {
+    const anime = state.personalizedRecommendations.find(a => a._id === animeId);
+    if (anime) {
+      await addToWatchlistOptimistic(anime);
+    }
+  };
+
+  const handleRemoveFromWatchlist = async (animeId: string) => {
+    await removeFromWatchlistOptimistic(animeId);
+  };
+
+  const handleUpdateRating = async (animeId: string, rating: number) => {
+    await updateWatchlistRatingOptimistic(animeId, rating);
+  };
   
   const { personalizedRecommendations: recommendations, loading, errors } = state;
   const isLoading = loading.recommendations;
@@ -280,9 +296,9 @@ export default function PersonalizedSection({ className: _className = '' }: Pers
               >
                 <AnimeCard 
                   anime={anime}
-                  onAddToWatchlist={addToWatchlistOptimistic}
-                  onRemoveFromWatchlist={removeFromWatchlistOptimistic}
-                  onUpdateRating={updateWatchlistRatingOptimistic}
+                  onAddToWatchlist={handleAddToWatchlist}
+                  onRemoveFromWatchlist={handleRemoveFromWatchlist}
+                  onUpdateRating={handleUpdateRating}
                   isInWatchlist={isAnimeInWatchlist(anime._id)}
                   watchlistStatus={getWatchlistStatus(anime._id)}
                   userRating={getWatchlistRating(anime._id)}

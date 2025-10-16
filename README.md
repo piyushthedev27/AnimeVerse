@@ -23,34 +23,39 @@ A modern anime recommendation system built with Next.js 13+, TypeScript, and Mon
 
 ### Prerequisites
 
-- Node.js 18+ 
+- Node.js 18+
 - MongoDB database
 - Clerk account for authentication
 
 ### Installation
 
 1. Clone the repository:
+
 ```bash
 git clone <repository-url>
 cd anime-recommendation-system
 ```
 
 2. Install dependencies:
+
 ```bash
 npm install
 ```
 
 3. Set up environment variables:
+
 ```bash
 cp .env.local.example .env.local
 ```
 
 Edit `.env.local` with your actual values:
+
 - `MONGODB_URI`: Your MongoDB connection string
 - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`: Your Clerk publishable key
 - `CLERK_SECRET_KEY`: Your Clerk secret key
 
 4. Run the development server:
+
 ```bash
 npm run dev
 ```

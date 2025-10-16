@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+
 import { requireAuth, createAuthErrorResponse } from '@/lib/utils/auth';
 import connectDB, { getConnectionStatus } from '@/lib/mongodb';
 import { ApiResponse } from '@/types';
@@ -7,7 +7,7 @@ import { ApiResponse } from '@/types';
  * Test endpoint to verify authentication and database connectivity
  * GET /api/auth/test
  */
-export async function GET(_request: NextRequest) {
+export async function GET() {
   try {
     // Test authentication
     const userId = await requireAuth();
