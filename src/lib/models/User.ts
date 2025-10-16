@@ -90,7 +90,7 @@ UserSchema.index({ username: 1 });
 UserSchema.index({ createdAt: -1 });
 
 // Virtual for full name
-UserSchema.virtual('fullName').get(function(this: IUser) {
+UserSchema.virtual('fullName').get(function (this: IUser) {
   if (this.firstName && this.lastName) {
     return `${this.firstName} ${this.lastName}`;
   }
@@ -100,8 +100,8 @@ UserSchema.virtual('fullName').get(function(this: IUser) {
 // Ensure virtual fields are serialized
 UserSchema.set('toJSON', {
   virtuals: true,
-  transform: function(doc, ret) {
-    delete ret.__v;
+  transform: function (doc, ret) {
+    delete (ret as any).__v;
     return ret;
   }
 });

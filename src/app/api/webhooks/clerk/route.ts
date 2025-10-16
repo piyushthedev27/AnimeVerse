@@ -10,10 +10,25 @@ if (!webhookSecret) {
   throw new Error('Please add CLERK_WEBHOOK_SECRET to your environment variables');
 }
 
+// TypeScript assertion - we know webhookSecret is defined after the check above
+const secret: string = webhookSecret;
+
+type ClerkWebhookEvent = {
+  type: string;
+  data: {
+    id: string;
+    email_addresses?: Array<{ email_address: string }>;
+    first_name?: string;
+    last_name?: string;
+    username?: string;
+    profile_image_url?: string;
+  };
+};
+
 export async function POST(request: NextRequest) {
   try {
     // Get the headers
-    const headerPayload = headers();
+    const headerPayload = await headers();
     const svix_id = headerPayload.get('svix-id');
     const svix_timestamp = headerPayload.get('svix-timestamp');
     const svix_signature = headerPayload.get('svix-signature');
@@ -30,19 +45,9 @@ export async function POST(request: NextRequest) {
     const body = JSON.stringify(payload);
 
     // Create a new Svix instance with your secret.
-    const wh = new Webhook(webhookSecret);
+    const wh = new Webhook(secret);
 
-    let evt: {
-      type: string;
-      data: {
-        id: string;
-        email_addresses?: Array<{ email_address: string }>;
-        first_name?: string;
-        last_name?: string;
-        username?: string;
-        profile_image_url?: string;
-      };
-    };
+    let evt: ClerkWebhookEvent;
 
     // Verify the payload with the headers
     try {
@@ -50,7 +55,7 @@ export async function POST(request: NextRequest) {
         'svix-id': svix_id,
         'svix-timestamp': svix_timestamp,
         'svix-signature': svix_signature,
-      });
+      }) as ClerkWebhookEvent;
     } catch (err) {
       console.error('Error verifying webhook:', err);
       return new Response('Error occurred', {
@@ -63,7 +68,7 @@ export async function POST(request: NextRequest) {
 
     // Handle the webhook
     const eventType = evt.type;
-    
+
     console.log(`Webhook received: ${eventType}`);
 
     switch (eventType) {

@@ -173,7 +173,7 @@ function appReducer(state: AppState, action: AppAction): AppState {
         _id: `temp-${Date.now()}`,
         userId: 'current-user',
         animeId: action.payload.anime,
-        status: action.payload.status as 'plan_to_watch' | 'watching' | 'completed',
+        status: action.payload.status as 'plan-to-watch' | 'watching' | 'completed',
         addedAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
@@ -221,7 +221,7 @@ function appReducer(state: AppState, action: AppAction): AppState {
       
       const updatedItems = state.watchlist.items.map(item => {
         if (item.animeId._id === action.payload.animeId) {
-          return { ...item, status: action.payload.status as 'plan_to_watch' | 'watching' | 'completed' };
+          return { ...item, status: action.payload.status as 'plan-to-watch' | 'watching' | 'completed' };
         }
         return item;
       });
