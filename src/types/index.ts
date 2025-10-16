@@ -107,6 +107,21 @@ export interface WatchlistResponse {
   stats: UserWatchlistStats;
 }
 
+export interface WatchlistItemWithAnime {
+  _id: string;
+  userId: string;
+  animeId: Anime;
+  status: 'plan-to-watch' | 'watching' | 'completed';
+  rating?: number;
+  addedAt: string;
+  updatedAt: string;
+}
+
+export interface WatchlistData {
+  items: WatchlistItemWithAnime[];
+  stats: UserWatchlistStats;
+}
+
 export interface UserPreferences {
   favoriteGenres: string[];
   preferredRating: number;
@@ -139,8 +154,10 @@ export interface AnimeCardProps {
   anime: Anime;
   onAddToWatchlist?: (animeId: string) => void;
   onRemoveFromWatchlist?: (animeId: string) => void;
+  onUpdateRating?: (animeId: string, rating: number) => void;
   isInWatchlist?: boolean;
   watchlistStatus?: 'plan-to-watch' | 'watching' | 'completed';
+  userRating?: number;
 }
 
 export interface SearchBarProps {

@@ -1,12 +1,29 @@
 import type { Metadata } from "next";
-import { Orbitron } from "next/font/google";
+import { M_PLUS_1p, Noto_Sans_JP, Kosugi_Maru } from "next/font/google";
 import "./globals.css";
 import ClerkProvider from "@/components/providers/ClerkProvider";
+import { AppProvider } from "@/contexts/AppContext";
+import { ErrorBoundary } from "@/components/ui";
 
-const orbitron = Orbitron({
-  variable: "--font-anime",
+const mPlus1p = M_PLUS_1p({
+  variable: "--font-anime-main",
   subsets: ["latin"],
   display: "swap",
+  weight: ["300", "400", "500", "700", "800", "900"]
+});
+
+const notoSansJP = Noto_Sans_JP({
+  variable: "--font-anime-jp",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["300", "400", "500", "600", "700", "800", "900"]
+});
+
+const kosugiMaru = Kosugi_Maru({
+  variable: "--font-anime-cute",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400"]
 });
 
 export const metadata: Metadata = {
@@ -23,9 +40,21 @@ export default function RootLayout({
     <ClerkProvider>
       <html lang="en" suppressHydrationWarning>
         <body
-          className={`${orbitron.variable} font-anime antialiased bg-dark-300 text-white min-h-screen`}
+          className={`${mPlus1p.variable} ${notoSansJP.variable} ${kosugiMaru.variable}`}
+          style={{
+            fontFamily: 'var(--font-anime-main), var(--font-anime-jp), var(--font-anime-cute), sans-serif',
+            backgroundColor: '#0a0a0f',
+            color: 'white',
+            minHeight: '100vh',
+            margin: 0,
+            padding: 0
+          }}
         >
-          {children}
+          <ErrorBoundary>
+            <AppProvider>
+              {children}
+            </AppProvider>
+          </ErrorBoundary>
         </body>
       </html>
     </ClerkProvider>

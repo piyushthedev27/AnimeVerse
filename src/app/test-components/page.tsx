@@ -10,7 +10,7 @@ import {
   AnimeGridSkeleton 
 } from '@/components/ui';
 import { Sidebar, Header, MainContent } from '@/components/layout';
-import { Anime, SearchFilters } from '@/types';
+import { Anime } from '@/types';
 
 // Mock anime data for testing
 const mockAnime: Anime = {
@@ -29,7 +29,7 @@ const mockAnime: Anime = {
 
 export default function TestComponents() {
   const [activeSection, setActiveSection] = useState('test');
-  const [showLoading, setShowLoading] = useState(false);
+  const [_showLoading, _setShowLoading] = useState(false);
   const [showError, setShowError] = useState(false);
   const [showSkeleton, setShowSkeleton] = useState(false);
 

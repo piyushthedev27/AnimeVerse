@@ -8,6 +8,13 @@ if (!MONGODB_URI) {
   );
 }
 
+// Validate MongoDB Atlas connection string format
+if (!MONGODB_URI.includes('mongodb+srv://') && !MONGODB_URI.includes('mongodb://')) {
+  throw new Error(
+    'MONGODB_URI must be a valid MongoDB connection string (Atlas or local)'
+  );
+}
+
 interface MongooseCache {
   conn: typeof mongoose | null;
   promise: Promise<typeof mongoose> | null;
@@ -43,12 +50,15 @@ async function connectDB(): Promise<typeof mongoose> {
     const opts = {
       bufferCommands: false,
       maxPoolSize: 10, // Maintain up to 10 socket connections
-      serverSelectionTimeoutMS: 5000, // Keep trying to send operations for 5 seconds
+      serverSelectionTimeoutMS: 10000, // Increased timeout for Atlas
       socketTimeoutMS: 45000, // Close sockets after 45 seconds of inactivity
-      family: 4, // Use IPv4, skip trying IPv6
+      connectTimeoutMS: 10000, // Connection timeout
+      maxIdleTimeMS: 30000, // Close connections after 30 seconds of inactivity
+      retryWrites: true, // Enable retryable writes for Atlas
+      w: 'majority' as const, // Write concern for Atlas
     };
 
-    console.log('🔄 Connecting to MongoDB...');
+    console.log('🔄 Connecting to MongoDB Atlas...');
     cached.promise = mongoose.connect(MONGODB_URI!, opts);
   }
 

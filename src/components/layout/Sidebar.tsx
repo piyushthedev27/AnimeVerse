@@ -6,7 +6,6 @@ import { useUser } from '@clerk/nextjs';
 interface SidebarProps {
   activeSection: string;
   onSectionChange: (section: string) => void;
-  className?: string;
 }
 
 interface NavigationItem {
@@ -25,18 +24,14 @@ const navigationItems: NavigationItem[] = [
   { id: 'search', label: 'Search Anime', icon: '🔍' },
 ];
 
-export default function Sidebar({ activeSection, onSectionChange, className = '' }: SidebarProps) {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+export default function Sidebar({ activeSection, onSectionChange }: SidebarProps) {
   const [isMobile, setIsMobile] = useState(false);
+  const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   const { isSignedIn } = useUser();
 
   useEffect(() => {
     const checkMobile = () => {
-      const mobile = window.innerWidth < 768;
-      setIsMobile(mobile);
-      if (mobile) {
-        setIsCollapsed(true);
-      }
+      setIsMobile(window.innerWidth < 768);
     };
 
     checkMobile();
@@ -44,120 +39,206 @@ export default function Sidebar({ activeSection, onSectionChange, className = ''
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  const filteredItems = navigationItems.filter(item => 
+  const sidebarStyles = {
+    position: 'fixed' as const,
+    top: 0,
+    left: 0,
+    height: '100vh',
+    width: isMobile ? '60px' : '180px',
+    backgroundColor: 'rgba(17, 24, 39, 0.95)',
+    backdropFilter: 'blur(10px)',
+    borderRight: '1px solid rgba(255, 255, 255, 0.1)',
+    transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+    zIndex: 1000,
+    display: 'flex',
+    flexDirection: 'column' as const,
+    padding: '12px 8px',
+    boxShadow: '4px 0 20px rgba(0, 0, 0, 0.3)'
+  };
+
+  const logoStyles = {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: isMobile ? 'center' : 'flex-start',
+    gap: '8px',
+    padding: '12px 8px',
+    marginBottom: '20px',
+    borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+    transition: 'all 0.3s ease'
+  };
+
+  const logoIconStyles = {
+    width: '32px',
+    height: '32px',
+    borderRadius: '8px',
+    background: 'linear-gradient(135deg, rgb(219, 39, 119), rgb(147, 51, 234))',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontSize: '16px',
+    transition: 'all 0.3s ease',
+    boxShadow: '0 4px 12px rgba(219, 39, 119, 0.3)'
+  };
+
+  const logoTextStyles = {
+    color: 'white',
+    fontSize: '16px',
+    fontWeight: '700',
+    display: isMobile ? 'none' : 'block',
+    background: 'linear-gradient(135deg, white, rgb(196, 181, 253))',
+    WebkitBackgroundClip: 'text',
+    WebkitTextFillColor: 'transparent'
+  };
+
+  const navItemStyles = (isActive: boolean, isHovered: boolean) => ({
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: isMobile ? 'center' : 'flex-start',
+    gap: '8px',
+    padding: '10px 12px',
+    marginBottom: '6px',
+    borderRadius: '8px',
+    cursor: 'pointer',
+    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+    backgroundColor: isActive 
+      ? 'rgba(147, 51, 234, 0.2)' 
+      : isHovered 
+        ? 'rgba(255, 255, 255, 0.08)' 
+        : 'transparent',
+    color: isActive 
+      ? 'rgb(196, 181, 253)' 
+      : isHovered 
+        ? 'white' 
+        : 'rgb(156, 163, 175)',
+    border: isActive 
+      ? '1px solid rgba(147, 51, 234, 0.4)' 
+      : '1px solid transparent',
+    fontSize: '14px',
+    fontWeight: '500',
+    transform: isHovered ? 'translateX(4px) scale(1.02)' : 'translateX(0) scale(1)',
+    boxShadow: isActive 
+      ? '0 4px 12px rgba(147, 51, 234, 0.3)' 
+      : isHovered 
+        ? '0 2px 8px rgba(255, 255, 255, 0.1)' 
+        : 'none'
+  });
+
+  const iconStyles = (isActive: boolean, isHovered: boolean) => ({
+    fontSize: '16px',
+    transition: 'all 0.3s ease',
+    transform: isHovered ? 'scale(1.2) rotate(5deg)' : 'scale(1) rotate(0deg)',
+    filter: isActive ? 'drop-shadow(0 0 8px currentColor)' : 'none'
+  });
+
+  const filteredItems = navigationItems.filter(item =>
     !item.requiresAuth || isSignedIn
   );
 
   return (
-    <>
-      {/* Mobile Overlay */}
-      {isMobile && !isCollapsed && (
-        <div 
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 md:hidden"
-          onClick={() => setIsCollapsed(true)}
-        />
-      )}
-
-      {/* Sidebar */}
-      <aside 
-        className={`
-          fixed left-0 top-0 h-full bg-dark-200/80 backdrop-blur-xl border-r border-gray-700/50 z-50 transition-all duration-300 ease-in-out
-          ${isCollapsed ? 'w-16' : 'w-64'}
-          ${isMobile && isCollapsed ? '-translate-x-full' : 'translate-x-0'}
-          ${className}
-        `}
+    <aside style={sidebarStyles}>
+      {/* Logo */}
+      <div 
+        style={logoStyles}
+        onMouseEnter={(e) => {
+          const icon = e.currentTarget.querySelector('.logo-icon') as HTMLElement;
+          if (icon) {
+            icon.style.transform = 'scale(1.1) rotate(10deg)';
+            icon.style.boxShadow = '0 6px 20px rgba(219, 39, 119, 0.5)';
+          }
+        }}
+        onMouseLeave={(e) => {
+          const icon = e.currentTarget.querySelector('.logo-icon') as HTMLElement;
+          if (icon) {
+            icon.style.transform = 'scale(1) rotate(0deg)';
+            icon.style.boxShadow = '0 4px 12px rgba(219, 39, 119, 0.3)';
+          }
+        }}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-700/50">
-          {!isCollapsed && (
-            <h1 className="text-xl font-bold bg-gradient-to-r from-primary-500 to-secondary-500 bg-clip-text text-transparent">
-              AnimeVerse
-            </h1>
-          )}
-          <button
-            onClick={() => setIsCollapsed(!isCollapsed)}
-            className="p-2 rounded-lg hover:bg-gray-700/50 transition-colors text-gray-400 hover:text-white"
-            aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        <div className="logo-icon" style={logoIconStyles}>
+          <span style={{ color: 'white' }}>⭐</span>
+        </div>
+        <h1 style={logoTextStyles}>AnimeVerse</h1>
+      </div>
+
+      {/* Navigation */}
+      <nav style={{ flex: 1 }}>
+        {filteredItems.map((item, index) => (
+          <div
+            key={item.id}
+            style={{
+              ...navItemStyles(activeSection === item.id, hoveredItem === item.id),
+              animationDelay: `${index * 0.1}s`
+            }}
+            onClick={() => onSectionChange(item.id)}
+            onMouseEnter={() => setHoveredItem(item.id)}
+            onMouseLeave={() => setHoveredItem(null)}
           >
-            {isCollapsed ? '→' : '←'}
-          </button>
-        </div>
-
-        {/* Navigation */}
-        <nav className="flex-1 p-4">
-          <ul className="space-y-2">
-            {filteredItems.map((item) => (
-              <li key={item.id}>
-                <button
-                  onClick={() => {
-                    onSectionChange(item.id);
-                    if (isMobile) setIsCollapsed(true);
-                  }}
-                  className={`
-                    w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 text-left
-                    ${activeSection === item.id
-                      ? 'bg-gradient-to-r from-primary-500/20 to-secondary-500/20 text-white border border-primary-500/30 shadow-lg shadow-primary-500/10'
-                      : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
-                    }
-                  `}
-                  title={isCollapsed ? item.label : undefined}
-                >
-                  <span className="text-xl flex-shrink-0">{item.icon}</span>
-                  {!isCollapsed && (
-                    <span className="font-medium truncate">{item.label}</span>
-                  )}
-                  {!isCollapsed && activeSection === item.id && (
-                    <div className="ml-auto w-2 h-2 bg-primary-500 rounded-full animate-pulse" />
-                  )}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        {/* User Section */}
-        {isSignedIn && (
-          <div className="p-4 border-t border-gray-700/50">
-            {!isCollapsed && (
-              <div className="text-xs text-gray-500 mb-2">
-                Signed in as anime fan
-              </div>
+            <span style={iconStyles(activeSection === item.id, hoveredItem === item.id)}>
+              {item.icon}
+            </span>
+            {!isMobile && (
+              <span style={{
+                transition: 'all 0.3s ease',
+                opacity: hoveredItem === item.id ? 1 : 0.9
+              }}>
+                {item.label}
+              </span>
             )}
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 bg-gradient-to-r from-primary-500 to-secondary-500 rounded-full flex items-center justify-center text-white font-semibold">
-                👤
-              </div>
-              {!isCollapsed && (
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-white truncate">
-                    Profile
-                  </p>
-                </div>
-              )}
-            </div>
+            
+            {/* Active indicator */}
+            {activeSection === item.id && (
+              <div style={{
+                position: 'absolute',
+                right: '4px',
+                width: '3px',
+                height: '20px',
+                background: 'linear-gradient(135deg, rgb(219, 39, 119), rgb(147, 51, 234))',
+                borderRadius: '2px',
+                animation: 'pulse 2s ease-in-out infinite'
+              }} />
+            )}
           </div>
+        ))}
+      </nav>
+
+      {/* User status indicator */}
+      <div style={{
+        padding: '12px 8px',
+        borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: isMobile ? 'center' : 'flex-start',
+        gap: '8px'
+      }}>
+        <div style={{
+          width: '8px',
+          height: '8px',
+          borderRadius: '50%',
+          backgroundColor: isSignedIn ? '#10b981' : '#6b7280',
+          boxShadow: isSignedIn ? '0 0 8px #10b981' : 'none',
+          animation: isSignedIn ? 'pulse 2s ease-in-out infinite' : 'none'
+        }} />
+        {!isMobile && (
+          <span style={{
+            fontSize: '12px',
+            color: isSignedIn ? '#10b981' : '#6b7280',
+            fontWeight: '500'
+          }}>
+            {isSignedIn ? 'Signed In' : 'Guest'}
+          </span>
         )}
+      </div>
 
-        {/* Footer */}
-        <div className="p-4 border-t border-gray-700/50">
-          {!isCollapsed && (
-            <div className="text-xs text-gray-500 text-center">
-              AnimeVerse v1.0
-            </div>
-          )}
-        </div>
-      </aside>
-
-      {/* Mobile Menu Button */}
-      {isMobile && isCollapsed && (
-        <button
-          onClick={() => setIsCollapsed(false)}
-          className="fixed top-4 left-4 z-40 p-2 bg-dark-200/80 backdrop-blur-sm border border-gray-700/50 rounded-lg text-white hover:bg-gray-700/50 transition-colors md:hidden"
-          aria-label="Open menu"
-        >
-          ☰
-        </button>
-      )}
-    </>
+      <style jsx>{`
+        @keyframes pulse {
+          0%, 100% {
+            opacity: 1;
+          }
+          50% {
+            opacity: 0.5;
+          }
+        }
+      `}</style>
+    </aside>
   );
 }

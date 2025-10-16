@@ -56,16 +56,47 @@ export default function SearchBar({
 
   const hasActiveFilters = filters.genres.length > 0 || filters.minRating > 0 || filters.status !== 'all';
 
-  const availableGenres = [
+  const [availableGenres, setAvailableGenres] = useState<string[]>([
     'Action', 'Adventure', 'Comedy', 'Drama', 'Fantasy', 'Horror',
     'Mystery', 'Romance', 'Sci-Fi', 'Slice of Life', 'Sports', 'Supernatural'
-  ];
+  ]);
+  const [loadingGenres, setLoadingGenres] = useState(false);
+
+  // Load genres from API
+  useEffect(() => {
+    const loadGenres = async () => {
+      setLoadingGenres(true);
+      try {
+        const response = await fetch('/api/genres');
+        const data = await response.json();
+        
+        if (data.success && data.data?.genres) {
+          setAvailableGenres(data.data.genres);
+        }
+      } catch (error) {
+        console.error('Failed to load genres:', error);
+        // Keep fallback genres
+      } finally {
+        setLoadingGenres(false);
+      }
+    };
+
+    loadGenres();
+  }, []);
 
   return (
     <div className="relative w-full max-w-4xl mx-auto">
       {/* Main Search Bar */}
       <form onSubmit={handleSubmit} className="relative">
-        <div className="flex items-center bg-dark-100/50 border border-gray-600/50 rounded-xl overflow-hidden focus-within:border-primary-500/50 focus-within:ring-2 focus-within:ring-primary-500/20 transition-all duration-200">
+        <div 
+          className="flex items-center rounded-xl overflow-hidden transition-all duration-200"
+          style={{
+            background: 'rgba(255, 255, 255, 0.05)',
+            border: '1px solid rgba(255, 60, 172, 0.2)',
+            backdropFilter: 'blur(10px)',
+            boxShadow: isSearchFocused ? '0 0 20px rgba(255, 60, 172, 0.2)' : 'none'
+          }}
+        >
           {/* Search Input */}
           <div className="flex-1 relative">
             <input
@@ -76,11 +107,15 @@ export default function SearchBar({
               onFocus={() => setIsSearchFocused(true)}
               onBlur={() => setTimeout(() => setIsSearchFocused(false), 200)}
               placeholder={placeholder}
-              className="w-full bg-transparent px-4 py-3 pl-12 text-white placeholder-gray-400 focus:outline-none"
+              className="w-full bg-transparent text-white placeholder-gray-400 focus:outline-none"
+              style={{ padding: '12px 16px 12px 48px' }}
             />
             
             {/* Search Icon */}
-            <div className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400">
+            <div 
+              className="absolute top-1/2 transform -translate-y-1/2 text-pink-400"
+              style={{ left: '16px' }}
+            >
               🔍
             </div>
           </div>
@@ -89,9 +124,14 @@ export default function SearchBar({
           <button
             type="button"
             onClick={() => setShowFilters(!showFilters)}
-            className={`px-4 py-3 text-gray-400 hover:text-white transition-colors border-l border-gray-600/50 ${
-              hasActiveFilters ? 'text-primary-400 bg-primary-500/10' : ''
+            className={`text-gray-400 hover:text-pink-400 transition-colors border-l ${
+              hasActiveFilters ? 'text-pink-400' : ''
             }`}
+            style={{
+              padding: '12px 16px',
+              borderLeftColor: 'rgba(255, 60, 172, 0.2)',
+              background: hasActiveFilters ? 'rgba(255, 60, 172, 0.1)' : 'transparent'
+            }}
           >
             <span className="flex items-center gap-2">
               ⚙️
@@ -102,15 +142,17 @@ export default function SearchBar({
           </button>
 
           {/* Search Button */}
-          <Button
-            type="submit"
-            variant="primary"
-            size="sm"
-            className="m-1 rounded-lg"
-            disabled={!query.trim()}
-          >
-            Search
-          </Button>
+          <div style={{ margin: '4px' }}>
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+              className="rounded-lg"
+              disabled={!query.trim()}
+            >
+              Search
+            </Button>
+          </div>
         </div>
       </form>
 
@@ -146,24 +188,30 @@ export default function SearchBar({
               <label className="block text-sm font-medium text-gray-300 mb-3">
                 Genres
               </label>
-              <div className="space-y-2 max-h-40 overflow-y-auto">
-                {availableGenres.map((genre) => (
-                  <label key={genre} className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={filters.genres.includes(genre)}
-                      onChange={(e) => {
-                        const newGenres = e.target.checked
-                          ? [...filters.genres, genre]
-                          : filters.genres.filter(g => g !== genre);
-                        handleFilterChange('genres', newGenres);
-                      }}
-                      className="w-4 h-4 text-primary-500 bg-dark-100 border-gray-600 rounded focus:ring-primary-500 focus:ring-2"
-                    />
-                    <span className="text-sm text-gray-300">{genre}</span>
-                  </label>
-                ))}
-              </div>
+              {loadingGenres ? (
+                <div className="flex items-center justify-center py-4">
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary-500"></div>
+                </div>
+              ) : (
+                <div className="space-y-2 max-h-40 overflow-y-auto">
+                  {availableGenres.map((genre) => (
+                    <label key={genre} className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={filters.genres.includes(genre)}
+                        onChange={(e) => {
+                          const newGenres = e.target.checked
+                            ? [...filters.genres, genre]
+                            : filters.genres.filter(g => g !== genre);
+                          handleFilterChange('genres', newGenres);
+                        }}
+                        className="w-4 h-4 text-primary-500 bg-dark-100 border-gray-600 rounded focus:ring-primary-500 focus:ring-2"
+                      />
+                      <span className="text-sm text-gray-300">{genre}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Rating Filter */}
